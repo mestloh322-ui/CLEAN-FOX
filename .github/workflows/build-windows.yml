@@ -1,0 +1,32 @@
+
+name: Build CLEAN FOX for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+
+      - name: Build EXE
+        run: pyinstaller --noconfirm --clean --onefile --windowed --name CLEAN_FOX clean_fox.py
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: CLEAN-FOX-Windows-x64
+          path: dist/CLEAN_FOX.exe
+          if-no-files-found: error
